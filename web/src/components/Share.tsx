@@ -102,7 +102,7 @@ export function ShareDialog({
         <button
           className="button"
           disabled={!text.trim()}
-          title="Ersetzt das aktuelle Szenario und alle Abfragen."
+          title="Ersetzt das aktuelle Szenario und alle Fragen."
           onClick={importNow}
         >
           Übernehmen

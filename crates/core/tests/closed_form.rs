@@ -123,3 +123,64 @@ fn deterministic_for_seed() {
     "#;
     assert_eq!(simulate(toml), simulate(toml));
 }
+
+/// Exact chance that left, across and right hold `a`, `b`, `c` of `trumps` outstanding trumps
+/// when the three of them share 24 unknown cards.
+fn split_exact(trumps: u64, [a, b, c]: [u64; 3]) -> f64 {
+    const HAND: u64 = 8;
+    if a + b + c != trumps {
+        return 0.0;
+    }
+    let plain = 3 * HAND - trumps;
+    let left = binomial(trumps, a) * binomial(plain, HAND - a) / binomial(3 * HAND, HAND);
+    let rest_plain = plain - (HAND - a);
+    let across =
+        binomial(trumps - a, b) * binomial(rest_plain, HAND - b) / binomial(2 * HAND, HAND);
+    left * across
+}
+
+#[test]
+fn trump_split_sorts_counts() {
+    // Wenz: the four Unter are the only trumps, and I hold none of them.
+    let scn = Scenario::from_toml(
+        r#"
+        [game]
+        type = "wenz"
+
+        [me]
+        cards = ["EA", "E10", "GA", "G10", "HA", "H10", "SA", "S10"]
+
+        [[query]]
+        name = "x"
+        where = "left.count(unter) >= 0"
+        "#,
+    )
+    .unwrap_or_else(|e| panic!("{e:#}"));
+    let out = sim::run(&scn, ITERATIONS, SEED, 0).unwrap_or_else(|e| panic!("{e:#}"));
+    let counts = out.trump_splits.counts();
+    assert_eq!(counts.iter().map(|c| c.deals).sum::<u64>(), ITERATIONS);
+    let share = |split: [u8; 3]| {
+        counts
+            .iter()
+            .find(|c| c.split.0 == split)
+            .map_or(0.0, |c| c.deals as f64 / ITERATIONS as f64)
+    };
+    let permutations = |s: [u64; 3]| -> f64 {
+        let [a, b, c] = s;
+        let mut perms = vec![
+            [a, b, c],
+            [a, c, b],
+            [b, a, c],
+            [b, c, a],
+            [c, a, b],
+            [c, b, a],
+        ];
+        perms.sort_unstable();
+        perms.dedup();
+        perms.into_iter().map(|p| split_exact(4, p)).sum()
+    };
+    assert_close(share([4, 0, 0]), permutations([4, 0, 0]));
+    assert_close(share([2, 1, 1]), permutations([2, 1, 1]));
+    assert_close(share([2, 2, 0]), permutations([2, 2, 0]));
+    assert_close(share([3, 1, 0]), permutations([3, 1, 0]));
+}

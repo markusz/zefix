@@ -12,7 +12,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
       <>
         Wie oft etwas eintritt, wenn die Karten so liegen, wie du es unter <b>Blätter</b> beschreibst.
         zefix! mischt dafür viele zufällige Blätter, behält die, die zu deinen Angaben passen, und
-        zählt, wie oft jede <b>Abfrage</b> zutrifft. Der Anteil ist die Wahrscheinlichkeit.
+        zählt, wie oft jede <b>Frage</b> unter <b>Analyse</b> zutrifft. Der Anteil ist die Wahrscheinlichkeit.
       </>
     ),
   },
@@ -68,7 +68,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
     q: "Was kann ich als Text schreiben?",
     a: (
       <>
-        Am Computer lässt sich jede Abfrage auf <b>Text</b> umstellen, und unter <b>Weitere Bedingung</b>{" "}
+        Am Computer lässt sich jede Frage auf <b>Text</b> umstellen, und unter <b>Weitere Bedingung</b>{" "}
         geht, was Bausteine nicht können, etwa ein „oder“: <code>left.frei(gras) or right.has(SO)</code>.
         Die Abfragesprache und Beispiele stehen im{" "}
         <a href={`${REPO}#abfragesprache`} target="_blank" rel="noreferrer">

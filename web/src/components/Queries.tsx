@@ -46,10 +46,10 @@ export function Queries({ model, setModel, info, compiled, problem, run }: Props
   const add = () =>
     setModel({
       ...model,
-      queries: [...model.queries, visualQuery(`Abfrage ${model.queries.length + 1}`, "AnyOther", [])],
+      queries: [...model.queries, visualQuery(`Frage ${model.queries.length + 1}`, "AnyOther", [])],
     });
   return (
-    <section className="queries" aria-label="Abfragen">
+    <section className="queries" aria-label="Analyse">
       {model.queries.map((query, index) => (
         <QueryCard
           key={index}
@@ -66,7 +66,7 @@ export function Queries({ model, setModel, info, compiled, problem, run }: Props
         />
       ))}
       <button className="button add-query" onClick={add}>
-        <PlusIcon size={16} /> Abfrage
+        <PlusIcon size={16} /> Frage
       </button>
     </section>
   );
@@ -94,7 +94,7 @@ function QueryCard({ index, query, model, info, expr, error, result, stale, onCh
         <input
           className="query-name"
           value={query.name}
-          aria-label="Name der Abfrage"
+          aria-label="Name der Frage"
           onChange={(e) => onChange({ ...query, name: e.target.value })}
         />
         <span className="code-only">
@@ -111,7 +111,7 @@ function QueryCard({ index, query, model, info, expr, error, result, stale, onCh
             }
           />
         </span>
-        <button className="icon-button" onClick={onRemove} title={`Abfrage ${index + 1} löschen`}>
+        <button className="icon-button" onClick={onRemove} title={`Frage ${index + 1} löschen`}>
           <TrashIcon />
         </button>
       </header>
@@ -172,7 +172,7 @@ function ScopePicker({
         ))}
       </select>
       <Hint label="Wer?">
-        Über wen die Abfrage spricht. „Irgendein“ heißt: mindestens einer erfüllt alle Bausteine.
+        Über wen die Frage spricht. „Irgendein“ heißt: mindestens einer erfüllt alle Bausteine.
         „Beide“ oder „alle“: jeder von ihnen. Mitspieler und Gegner gibt es nur im Sauspiel.
       </Hint>
       {typeof scope !== "string" && "AtLeast" in scope && (

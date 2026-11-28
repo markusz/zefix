@@ -12,6 +12,7 @@ import { HelpDialog } from "./components/Help";
 import { Hint } from "./components/Hint";
 import { HandIcon, LensIcon } from "./components/Icons";
 import { Queries } from "./components/Queries";
+import { TrumpSplits } from "./components/TrumpSplits";
 import { Seats } from "./components/Seats";
 import { ShareDialog } from "./components/Share";
 import { EditContext } from "./components/TileRow";
@@ -84,7 +85,7 @@ export function App() {
             <HandIcon className="tab-icon seats-icon" /> Blätter
           </button>
           <button className={tab === "queries" ? "on" : ""} onClick={() => setTab("queries")}>
-            <LensIcon className="tab-icon queries-icon" /> Abfragen
+            <LensIcon className="tab-icon queries-icon" /> Analyse
           </button>
         </nav>
         <main className="columns">
@@ -110,7 +111,7 @@ export function App() {
           </div>
           <div className="column column-queries">
             <div className="section-head">
-              <h2 className="section-title desktop-only">Abfragen</h2>
+              <h2 className="section-title desktop-only">Analyse</h2>
               <span className="desktop-only">
                 <Hint>
                   Fragen an jedes gemischte Blatt, z. B. „Hat ein Gegner mindestens vier Trumpf?“. Die
@@ -119,6 +120,7 @@ export function App() {
               </span>
               <Status run={run} />
             </div>
+            {run.report && <TrumpSplits report={run.report} stale={run.stale} />}
             <Queries model={model} setModel={setModel} info={info.ok} compiled={compiled} problem={problem} run={run} />
             <div className="phone-only phone-settings">
               <PrecisionPicker iterations={iterations} onChange={setIterations} />
@@ -172,11 +174,11 @@ function Status({ run }: { run: Run }) {
       const p = status.problem;
       const text =
         p.kind === "noQueries"
-          ? "Füge eine Abfrage mit mindestens einem Baustein hinzu."
+          ? "Füge eine Frage mit mindestens einem Baustein hinzu."
           : p.kind === "filter"
             ? "Die weitere Bedingung enthält einen Fehler."
             : p.kind === "query"
-              ? "Eine Abfrage enthält einen Fehler."
+              ? "Eine Frage enthält einen Fehler."
               : p.message;
       return <p className="status error-text">{text}</p>;
     }

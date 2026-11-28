@@ -195,6 +195,22 @@ button:disabled {
   text-underline-offset: 2px;
 }
 
+/* Secondary actions that should not draw the eye. */
+.quiet-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  padding: 4px 0;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.quiet-button:hover {
+  color: var(--danger);
+}
+
 .segmented {
   display: inline-flex;
   padding: 2px;
@@ -546,6 +562,66 @@ textarea.code {
   --accent: var(--queries);
 }
 
+.accent-results {
+  --accent: var(--results);
+}
+
+/* Trump splits */
+
+.splits {
+  margin-bottom: var(--gap);
+}
+
+.splits-head {
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.split-rows {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 4px 10px;
+  align-items: center;
+}
+
+.split-rows.stale {
+  opacity: 0.45;
+}
+
+/* Each row is three grid cells, so labels and values line up across rows. */
+.split-row {
+  display: contents;
+}
+
+.split-label {
+  font: 13px var(--mono);
+  color: var(--muted);
+}
+
+.split-track {
+  height: 12px;
+}
+
+.split-bar {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+  background: var(--results);
+}
+
+.split-row.rest > * {
+  color: var(--muted);
+}
+
+.split-value {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
 .seat-label {
   margin-bottom: 8px;
   font-size: 13px;
@@ -567,6 +643,21 @@ details.examples > summary,
   color: var(--muted);
   font-size: 14px;
   padding: 4px 0;
+}
+
+.seats-footer {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap);
+}
+
+.seats-footer details {
+  flex: 1;
+  min-width: 0;
+}
+
+.seats-footer .quiet-button {
+  margin-left: auto;
 }
 
 details.extra textarea {

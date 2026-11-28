@@ -7,4 +7,5 @@ pub mod lang;
 pub mod sampler;
 pub mod scenario;
 pub mod sim;
+pub mod split;
 pub mod stats;

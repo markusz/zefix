@@ -5,6 +5,7 @@
 use crate::lang::eval::{Deal, Evaluator};
 use crate::sampler::Sampler;
 use crate::scenario::Scenario;
+use crate::split::SplitTally;
 use rand_xoshiro::Xoshiro256PlusPlus;
 use rand_xoshiro::rand_core::SeedableRng;
 #[cfg(feature = "parallel")]
@@ -39,6 +40,8 @@ pub struct Outcome {
     pub attempts: u64,
     /// One per query, in config order.
     pub tallies: Vec<Tally>,
+    /// Over all accepted deals.
+    pub trump_splits: SplitTally,
 }
 
 impl Outcome {
@@ -47,12 +50,14 @@ impl Outcome {
             accepted: 0,
             attempts: 0,
             tallies: vec![Tally::default(); queries],
+            trump_splits: SplitTally::default(),
         }
     }
 
     fn merge(&mut self, other: Outcome, max_examples: usize) {
         self.accepted += other.accepted;
         self.attempts += other.attempts;
+        self.trump_splits.merge(&other.trump_splits);
         for (a, b) in self.tallies.iter_mut().zip(other.tallies) {
             a.hits += b.hits;
             let room = max_examples.saturating_sub(a.examples.len());
@@ -62,6 +67,7 @@ impl Outcome {
 
     fn record(&mut self, scn: &Scenario, deal: &Deal, max_examples: usize) {
         self.accepted += 1;
+        self.trump_splits.record(&scn.game, deal);
         let mut ev = Evaluator::new(&scn.game, deal);
         for (tally, query) in self.tallies.iter_mut().zip(&scn.queries) {
             if ev.eval(&query.expr) {

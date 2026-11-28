@@ -4,6 +4,7 @@ import type { Compiled, GameInfo, Problem } from "../core";
 import type { Model, Tile } from "../model";
 import { POSITIONS, SEATS, cardsElsewhere, seatAt, seatName } from "../model";
 import { Hint } from "./Hint";
+import { TrashIcon } from "./Icons";
 import { TileRow } from "./TileRow";
 
 interface Props {
@@ -21,6 +22,8 @@ export function Seats({ model, setModel, info, compiled, problem, showText }: Pr
     setModel({ ...model, seats: model.seats.map((s, i) => (i === index ? { tiles } : s)) });
   const filterError = problem?.kind === "filter" ? problem.rendered : null;
   const hasCondition = model.filter_text.trim() !== "" || filterError !== null;
+  const anyTiles = model.seats.some((s) => s.tiles.length > 0);
+  const clear = () => setModel({ ...model, seats: model.seats.map(() => ({ tiles: [] })) });
   return (
     <section className="seats" aria-label="Blätter">
       {compiled && showText && (
@@ -48,24 +51,31 @@ export function Seats({ model, setModel, info, compiled, problem, showText }: Pr
           </div>
         );
       })}
-      <details className={`extra ${hasCondition ? "" : "code-only"}`} open={hasCondition || undefined}>
-        <summary>
-          Weitere Bedingung{" "}
-          <Hint>
-            Für alles, was Karten und Regeln nicht ausdrücken, etwa ein „oder“, in der Abfragesprache.
-            Nur Blätter, die sie erfüllen, zählen.
-          </Hint>
-        </summary>
-        <textarea
-          className="code"
-          rows={2}
-          value={model.filter_text}
-          placeholder="z. B. left.frei(gras) or right.has(SO)"
-          spellCheck={false}
-          onChange={(e) => setModel({ ...model, filter_text: e.target.value })}
-        />
-        {filterError && <pre className="error-box">{filterError}</pre>}
-      </details>
+      <div className="seats-footer">
+        <details className={`extra ${hasCondition ? "" : "code-only"}`} open={hasCondition || undefined}>
+          <summary>
+            Weitere Bedingung{" "}
+            <Hint>
+              Für alles, was Karten und Regeln nicht ausdrücken, etwa ein „oder“, in der Abfragesprache.
+              Nur Blätter, die sie erfüllen, zählen.
+            </Hint>
+          </summary>
+          <textarea
+            className="code"
+            rows={2}
+            value={model.filter_text}
+            placeholder="z. B. left.frei(gras) or right.has(SO)"
+            spellCheck={false}
+            onChange={(e) => setModel({ ...model, filter_text: e.target.value })}
+          />
+          {filterError && <pre className="error-box">{filterError}</pre>}
+        </details>
+        {anyTiles && (
+          <button className="quiet-button" onClick={clear} title="Alle Karten und Regeln aus den vier Blättern entfernen">
+            <TrashIcon size={15} /> Blätter leeren
+          </button>
+        )}
+      </div>
     </section>
   );
 }

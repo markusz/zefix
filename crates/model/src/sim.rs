@@ -28,6 +28,15 @@ pub struct Report {
     pub accepted: u64,
     pub attempts: u64,
     pub results: Vec<ResultReport>,
+    /// How the trumps fall among the other three, most frequent first.
+    pub trump_splits: Vec<SplitReport>,
+}
+
+#[derive(Serialize)]
+pub struct SplitReport {
+    /// Trump counts, largest first.
+    pub counts: [u8; 3],
+    pub p: f64,
 }
 
 #[derive(Serialize)]
@@ -93,6 +102,15 @@ impl Simulation {
             accepted: outcome.accepted,
             attempts: outcome.attempts,
             results,
+            trump_splits: outcome
+                .trump_splits
+                .counts()
+                .into_iter()
+                .map(|c| SplitReport {
+                    counts: c.split.0,
+                    p: stats::ratio(c.deals, outcome.accepted),
+                })
+                .collect(),
         }
     }
 }
