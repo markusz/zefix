@@ -125,12 +125,7 @@ function QueryCard({ index, query, model, info, expr, error, result, stale, onCh
             info={info}
             accent="queries"
           />
-          {expr ? (
-            <details className="extra code-only">
-              <summary>Als Abfragetext</summary>
-              <pre className="code-box">{expr}</pre>
-            </details>
-          ) : (
+          {!expr && (
             <p className="muted small-text">Noch leer: Karten oder eine Regel hinzufügen.</p>
           )}
         </>

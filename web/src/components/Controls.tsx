@@ -1,5 +1,7 @@
 // Small shared inputs.
 
+import { CodeIcon } from "./Icons";
+
 export function Stepper({
   value,
   min,
@@ -63,3 +65,17 @@ const PERCENT = new Intl.NumberFormat("de-DE", { style: "percent", minimumFracti
 export const format = {
   percent: (p: number) => PERCENT.format(p),
 };
+
+/** Shows or hides the query-language text of what the tiles above build. */
+export function CodeToggle({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <button
+      className="icon-button toggle code-only"
+      aria-pressed={on}
+      title={on ? "Abfragetext ausblenden" : "Als Abfragetext zeigen"}
+      onClick={() => onChange(!on)}
+    >
+      <CodeIcon />
+    </button>
+  );
+}

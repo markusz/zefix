@@ -177,6 +177,15 @@ button:disabled {
   color: var(--danger);
 }
 
+.icon-button.toggle:hover {
+  color: var(--text);
+}
+
+.icon-button.toggle[aria-pressed="true"] {
+  background: var(--selected);
+  color: var(--queries);
+}
+
 .link-button {
   border: 0;
   padding: 0;
@@ -475,7 +484,17 @@ textarea.code {
   display: flex;
   align-items: center;
   gap: 16px;
-  min-height: 28px;
+  min-height: 34px;
+}
+
+/* Sits on the page background, not in a card, so it needs its own edge. */
+.code-box.seats-text {
+  margin: 0;
+  border: 1px solid var(--border);
+}
+
+.section-head .push {
+  margin-left: auto;
 }
 
 .section-title {

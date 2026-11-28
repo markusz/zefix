@@ -7,6 +7,7 @@ import { isDesktop, useSimulation } from "./engine";
 import type { Run } from "./engine";
 import type { Model } from "./model";
 import { Brand, GamePicker, PositionPicker, PrecisionPicker, ShareButton } from "./components/Header";
+import { CodeToggle } from "./components/Controls";
 import { HelpDialog } from "./components/Help";
 import { Hint } from "./components/Hint";
 import { HandIcon, LensIcon } from "./components/Icons";
@@ -37,6 +38,7 @@ export function App() {
   const [tab, setTab] = useState<Tab>("seats");
   const [sharing, setSharing] = useState(initial.linkError !== undefined);
   const [helping, setHelping] = useState(false);
+  const [seatsText, setSeatsText] = useState(false);
 
   const info = useMemo(() => core.gameInfo(model.game), [model.game]);
   const compiled = useMemo(() => {
@@ -93,8 +95,18 @@ export function App() {
                 Was du über die Hände weißt oder annimmst. Eine Karte liegt fest; eine Regel sagt, wie
                 viele einer Sorte es sind. Hände ohne Angaben werden zufällig gemischt.
               </Hint>
+              <span className="push">
+                <CodeToggle on={seatsText} onChange={setSeatsText} />
+              </span>
             </div>
-            <Seats model={model} setModel={setModel} info={info.ok} compiled={compiled} problem={problem} />
+            <Seats
+              model={model}
+              setModel={setModel}
+              info={info.ok}
+              compiled={compiled}
+              problem={problem}
+              showText={seatsText}
+            />
           </div>
           <div className="column column-queries">
             <div className="section-head">

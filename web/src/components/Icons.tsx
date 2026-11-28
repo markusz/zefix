@@ -73,3 +73,10 @@ export const HelpIcon = (p: Props) => (
     <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01" />
   </Svg>
 );
+
+/** Angle brackets, for showing the query-language text. */
+export const CodeIcon = (p: Props) => (
+  <Svg {...p}>
+    <path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5M13.5 5l-3 14" />
+  </Svg>
+);

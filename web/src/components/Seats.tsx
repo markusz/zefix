@@ -12,15 +12,22 @@ interface Props {
   info: GameInfo;
   compiled: Compiled | undefined;
   problem: Problem | null;
+  /** Toggled from the section head. */
+  showText: boolean;
 }
 
-export function Seats({ model, setModel, info, compiled, problem }: Props) {
+export function Seats({ model, setModel, info, compiled, problem, showText }: Props) {
   const setTiles = (index: number, tiles: Tile[]) =>
     setModel({ ...model, seats: model.seats.map((s, i) => (i === index ? { tiles } : s)) });
   const filterError = problem?.kind === "filter" ? problem.rendered : null;
   const hasCondition = model.filter_text.trim() !== "" || filterError !== null;
   return (
     <section className="seats" aria-label="Blätter">
+      {compiled && showText && (
+        <pre className="code-box code-only seats-text">
+          {`Feste Karten: [${compiled.fixed.join(", ")}]\nFilter: ${compiled.filter ?? "–"}`}
+        </pre>
+      )}
       {POSITIONS.map((position, i) => {
         const seat = seatAt(position, model.my_position);
         const index = SEATS.indexOf(seat);
@@ -59,14 +66,6 @@ export function Seats({ model, setModel, info, compiled, problem }: Props) {
         />
         {filterError && <pre className="error-box">{filterError}</pre>}
       </details>
-      {compiled && (
-        <details className="extra code-only">
-          <summary>Als Abfragetext</summary>
-          <pre className="code-box">
-            {`Feste Karten: [${compiled.fixed.join(", ")}]\nFilter: ${compiled.filter ?? "–"}`}
-          </pre>
-        </details>
-      )}
     </section>
   );
 }
