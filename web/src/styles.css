@@ -582,7 +582,7 @@ textarea.code {
 .split-rows {
   display: grid;
   grid-template-columns: auto 1fr auto;
-  gap: 4px 10px;
+  column-gap: 10px;
   align-items: center;
 }
 
@@ -590,14 +590,50 @@ textarea.code {
   opacity: 0.45;
 }
 
-/* Each row is three grid cells, so labels and values line up across rows. */
+/* Groups and rows share the outer columns, so labels, bars and values line up. */
+.split-group,
 .split-row {
-  display: contents;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+.split-row {
+  padding: 3px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+button.split-row:not(:disabled) {
+  cursor: pointer;
+}
+
+button.split-row:not(:disabled):hover .split-bar {
+  filter: brightness(1.12);
 }
 
 .split-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
   font: 13px var(--mono);
   color: var(--muted);
+}
+
+.split-chevron {
+  transition: transform 0.12s ease;
+}
+
+.split-chevron.hidden {
+  visibility: hidden;
+}
+
+.split-row.open .split-chevron {
+  transform: rotate(90deg);
 }
 
 .split-track {
@@ -610,6 +646,32 @@ textarea.code {
   min-width: 2px;
   border-radius: 0 4px 4px 0;
   background: var(--results);
+}
+
+/* Seat orders sit indented under their split, lighter and thinner. */
+.split-row.order .split-label {
+  padding-left: 16px;
+  font-size: 12px;
+}
+
+.split-row.order .split-track {
+  height: 8px;
+}
+
+.split-row.order .split-bar {
+  background: color-mix(in srgb, var(--results) 55%, transparent);
+}
+
+.split-row.order .split-value {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.split-caption {
+  grid-column: 1 / -1;
+  padding: 2px 0 0 16px;
+  font-size: 11px;
+  color: var(--muted);
 }
 
 .split-row.rest > * {

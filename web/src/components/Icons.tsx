@@ -80,3 +80,9 @@ export const CodeIcon = (p: Props) => (
     <path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5M13.5 5l-3 14" />
   </Svg>
 );
+
+export const ChevronIcon = (p: Props) => (
+  <Svg {...p}>
+    <path d="m9 6 6 6-6 6" />
+  </Svg>
+);

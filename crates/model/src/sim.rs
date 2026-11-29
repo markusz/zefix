@@ -37,6 +37,15 @@ pub struct SplitReport {
     /// Trump counts, largest first.
     pub counts: [u8; 3],
     pub p: f64,
+    /// Each seat order of the split, most frequent first.
+    pub orders: Vec<OrderReport>,
+}
+
+#[derive(Serialize)]
+pub struct OrderReport {
+    /// Trump counts of left, across and right.
+    pub counts: [u8; 3],
+    pub p: f64,
 }
 
 #[derive(Serialize)]
@@ -109,6 +118,14 @@ impl Simulation {
                 .map(|c| SplitReport {
                     counts: c.split.0,
                     p: stats::ratio(c.deals, outcome.accepted),
+                    orders: c
+                        .orders
+                        .iter()
+                        .map(|o| OrderReport {
+                            counts: o.seats.0,
+                            p: stats::ratio(o.deals, outcome.accepted),
+                        })
+                        .collect(),
                 })
                 .collect(),
         }

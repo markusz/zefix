@@ -165,6 +165,14 @@ fn trump_split_sorts_counts() {
             .find(|c| c.split.0 == split)
             .map_or(0.0, |c| c.deals as f64 / ITERATIONS as f64)
     };
+    // Each seat order on its own, e.g. left 2, across 1, right 1.
+    let order_share = |seats: [u8; 3]| {
+        counts
+            .iter()
+            .flat_map(|c| &c.orders)
+            .find(|o| o.seats.0 == seats)
+            .map_or(0.0, |o| o.deals as f64 / ITERATIONS as f64)
+    };
     let permutations = |s: [u64; 3]| -> f64 {
         let [a, b, c] = s;
         let mut perms = vec![
@@ -179,6 +187,9 @@ fn trump_split_sorts_counts() {
         perms.dedup();
         perms.into_iter().map(|p| split_exact(4, p)).sum()
     };
+    assert_close(order_share([2, 1, 1]), split_exact(4, [2, 1, 1]));
+    assert_close(order_share([1, 2, 1]), split_exact(4, [1, 2, 1]));
+    assert_close(order_share([0, 0, 4]), split_exact(4, [0, 0, 4]));
     assert_close(share([4, 0, 0]), permutations([4, 0, 0]));
     assert_close(share([2, 1, 1]), permutations([2, 1, 1]));
     assert_close(share([2, 2, 0]), permutations([2, 2, 0]));

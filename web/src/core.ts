@@ -36,7 +36,13 @@ export interface Report {
   attempts: number;
   results: QueryResult[];
   /** How the trumps fall among the other three, most frequent first. */
-  trump_splits: { counts: number[]; p: number }[];
+  trump_splits: {
+    /** Largest first. */
+    counts: number[];
+    p: number;
+    /** Seat orders, counts for left, across and right; most frequent first. */
+    orders: { counts: number[]; p: number }[];
+  }[];
 }
 
 export interface QueryResult {
