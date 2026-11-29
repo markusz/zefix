@@ -24,11 +24,26 @@ const DEFAULT_ITERATIONS = isDesktop() ? 1_000_000 : 100_000;
 type Tab = "seats" | "queries";
 
 /** A shared link wins over the default; a broken one opens the share dialog with the reason. */
+/** The last model in this browser, with the query names that links leave out. */
+const SAVED_KEY = "zefix:model";
+
+function saved(): Model | null {
+  try {
+    const text = localStorage.getItem(SAVED_KEY);
+    return text ? (JSON.parse(text) as Model) : null;
+  } catch {
+    return null;
+  }
+}
+
 function initialModel(): { model: Model; linkError?: string } {
   const linked = core.fromLink(location.hash);
   if (linked === null) return { model: core.defaultModel() };
-  if ("ok" in linked) return { model: linked.ok };
-  return { model: core.defaultModel(), linkError: linked.err };
+  if ("err" in linked) return { model: core.defaultModel(), linkError: linked.err };
+  // A reload, not a link from elsewhere: keep the names this browser gave the queries.
+  const own = saved();
+  const same = own !== null && JSON.stringify(core.linkFragment(own)) === JSON.stringify(core.linkFragment(linked.ok));
+  return { model: same ? own : linked.ok };
 }
 
 export function App() {
@@ -58,6 +73,11 @@ export function App() {
     const fragment = core.linkFragment(model);
     // Replaced, not pushed: every edit would otherwise become a Back step.
     if ("ok" in fragment) history.replaceState(null, "", `#${fragment.ok}`);
+    try {
+      localStorage.setItem(SAVED_KEY, JSON.stringify(model));
+    } catch {
+      // Private windows may refuse storage; reloads then just lose the query names.
+    }
   }, [model]);
 
   if ("err" in info) return <p className="fatal">{info.err}</p>;

@@ -5,6 +5,7 @@
 //! and by the desktop app.
 
 pub mod api;
+pub mod compact;
 pub mod compile;
 pub mod info;
 pub mod layout;

@@ -87,7 +87,8 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
     a: (
       <>
         Nein. Alles läuft in deinem Browser. Der aktuelle Stand steht in der Adresszeile; wer den Link
-        bekommt, sieht genau dasselbe.
+        bekommt, sieht dasselbe Szenario. Nur die Namen deiner Fragen bleiben bei dir, der Link
+        nummeriert sie neu.
       </>
     ),
   },

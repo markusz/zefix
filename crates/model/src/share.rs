@@ -1,7 +1,8 @@
-//! Moving scenarios in and out of the app: share links that restore the exact UI state,
-//! TOML for the CLI and for AI assistants, and importing either. The link format is the
-//! model's serde JSON, so changing `Model` in an incompatible way means bumping `LINK_KEY`.
+//! Moving scenarios in and out of the app: share links that restore the UI state, TOML for
+//! the CLI and for AI assistants, and importing either. Links carry the compact encoding
+//! (`compact.rs`) under `LINK_KEY`; older links with the model's serde JSON still open.
 
+use crate::compact;
 use crate::model::{GameChoice, GameSetup, Model, Position, QueryMode, QueryModel, Scope};
 use base64::Engine as _;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
@@ -10,17 +11,33 @@ use zefix_core::game::{Game, GameKind, Seat};
 use zefix_core::scenario::{Config, Scenario};
 
 /// Marks the model in a link's fragment; the digit versions the encoding.
-const LINK_KEY: &str = "s1=";
+const LINK_KEY: &str = "s2=";
+/// Links from before the compact encoding: the model's serde JSON.
+const JSON_LINK_KEY: &str = "s1=";
 
-/// Fragment (without `#`) that restores `model`.
+const INCOMPLETE: &str = "Der Link ist unvollständig.";
+const UNKNOWN: &str = "Der Link passt nicht zu dieser Version von zefix!.";
+
+/// Fragment (without `#`) that restores `model`, except for query names.
 pub fn fragment(model: &Model) -> String {
-    let json = serde_json::to_vec(model).unwrap_or_default();
-    format!("{LINK_KEY}{}", URL_SAFE_NO_PAD.encode(json))
+    format!(
+        "{LINK_KEY}{}",
+        URL_SAFE_NO_PAD.encode(compact::encode(model))
+    )
 }
 
 /// The model in a link, a bare fragment, or anything containing one.
 pub fn from_link(text: &str) -> Option<Result<Model, String>> {
-    let start = text.find(LINK_KEY)? + LINK_KEY.len();
+    if let Some(bytes) = payload(text, LINK_KEY) {
+        return Some(bytes.and_then(|b| compact::decode(&b).ok_or_else(|| UNKNOWN.to_string())));
+    }
+    let bytes = payload(text, JSON_LINK_KEY)?;
+    Some(bytes.and_then(|json| serde_json::from_slice(&json).map_err(|_| UNKNOWN.to_string())))
+}
+
+/// The decoded bytes after `key`, if `text` has it.
+fn payload(text: &str, key: &str) -> Option<Result<Vec<u8>, String>> {
+    let start = text.find(key)? + key.len();
     let encoded: String = text
         .get(start..)?
         .chars()
@@ -29,11 +46,7 @@ pub fn from_link(text: &str) -> Option<Result<Model, String>> {
     Some(
         URL_SAFE_NO_PAD
             .decode(encoded)
-            .map_err(|_| "Der Link ist unvollständig.".to_string())
-            .and_then(|json| {
-                serde_json::from_slice(&json)
-                    .map_err(|_| "Der Link passt nicht zu dieser Version von zefix!.".to_string())
-            }),
+            .map_err(|_| INCOMPLETE.to_string()),
     )
 }
 
@@ -159,18 +172,63 @@ mod tests {
         model.game.game().unwrap_or_else(|| panic!("invalid game"))
     }
 
+    /// What a short link keeps: query names become "Frage n", tile queries lose their text.
+    fn as_linked(mut model: Model) -> Model {
+        for (i, q) in model.queries.iter_mut().enumerate() {
+            q.name = format!("Frage {}", i + 1);
+            if q.mode == QueryMode::Visual {
+                q.text.clear();
+            }
+        }
+        model
+    }
+
     #[test]
     fn links_restore_the_model() {
-        let model = sample();
-        let restored = from_link(&format!(
-            "https://zefix.markusziller.de/#{}",
-            fragment(&model)
+        let mut model = sample();
+        model.queries.push(QueryModel {
+            mode: QueryMode::Text,
+            text: "left.frei(gras) or right.has(SO)".into(),
+            ..QueryModel::visual("x", Scope::AtLeast(2), Vec::new())
+        });
+        model.queries.push(QueryModel::visual(
+            "y",
+            Scope::Player(Seat::Across),
+            vec![
+                Tile::Count {
+                    set: CardSet::Ober,
+                    op: CountOp::Between { min: 1, max: 3 },
+                },
+                Tile::Count {
+                    set: CardSet::Suit(Suit::Herz),
+                    op: CountOp::Exactly(2),
+                },
+            ],
         ));
-        assert_eq!(restored, Some(Ok(model)));
+        let link = format!("https://zefix.markusziller.de/#{}", fragment(&model));
+        assert_eq!(from_link(&link), Some(Ok(as_linked(model))));
+    }
+
+    #[test]
+    fn default_link_is_short() {
+        assert!(
+            fragment(&Model::default()).len() < 20,
+            "{}",
+            fragment(&Model::default())
+        );
+    }
+
+    #[test]
+    fn json_links_still_open() {
+        let model = sample();
+        let json = URL_SAFE_NO_PAD.encode(serde_json::to_vec(&model).unwrap_or_default());
+        assert_eq!(from_link(&format!("#s1={json}")), Some(Ok(model)));
     }
 
     #[test]
     fn broken_links_are_errors() {
+        assert!(matches!(from_link("#s2=%%%"), Some(Err(_))));
+        assert!(matches!(from_link("#s2=AAAA"), Some(Err(_))));
         assert!(matches!(from_link("#s1=%%%"), Some(Err(_))));
         assert!(matches!(from_link("#s1=e30"), Some(Err(_))));
         assert_eq!(from_link("https://example.org/"), None);

@@ -1,6 +1,6 @@
 // The scenario as the UI edits it. Mirrors the serde JSON of `zefix_model::model::Model`
-// exactly: share links are that JSON, so a change here must match the Rust side (and bump the
-// link key there if old links would break). Meaning — what tiles compile to — lives in Rust;
+// exactly: every call into Rust passes that JSON, so a change here must match the Rust side
+// (and the share-link encoding in `compact.rs`). Meaning — what tiles compile to — lives in Rust;
 // this file only holds what drawing and editing need.
 
 export type Suit = "eichel" | "gras" | "herz" | "schellen";
