@@ -1,6 +1,6 @@
 // One row per player in play order, holding what is known or assumed about that hand.
 
-import type { Compiled, GameInfo, Problem } from "../core";
+import type { Compiled, GameInfo, Problem, SeatLayout } from "../core";
 import type { Model, Tile } from "../model";
 import { POSITIONS, SEATS, cardsElsewhere, seatAt, seatName } from "../model";
 import { Hint } from "./Hint";
@@ -15,9 +15,11 @@ interface Props {
   problem: Problem | null;
   /** Toggled from the section head. */
   showText: boolean;
+  /** Indexed like `SEATS`. */
+  layouts: SeatLayout[] | undefined;
 }
 
-export function Seats({ model, setModel, info, compiled, problem, showText }: Props) {
+export function Seats({ model, setModel, info, compiled, problem, showText, layouts }: Props) {
   const setTiles = (index: number, tiles: Tile[]) =>
     setModel({ ...model, seats: model.seats.map((s, i) => (i === index ? { tiles } : s)) });
   const filterError = problem?.kind === "filter" ? problem.rendered : null;
@@ -47,6 +49,7 @@ export function Seats({ model, setModel, info, compiled, problem, showText }: Pr
               info={info}
               blocked={cardsElsewhere(model, seat)}
               accent={seat === "me" ? "me" : "seats"}
+              layout={layouts?.[index]}
             />
           </div>
         );

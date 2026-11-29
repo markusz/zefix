@@ -18,6 +18,11 @@ pub fn compile(model: &str) -> String {
     api::compile(model)
 }
 
+#[wasm_bindgen]
+pub fn layout(model: &str) -> String {
+    api::layout(model)
+}
+
 #[wasm_bindgen(js_name = linkFragment)]
 pub fn link_fragment(model: &str) -> String {
     api::link_fragment(model)

@@ -54,6 +54,15 @@ export interface QueryResult {
   examples: { hands: Card[][]; partner: Seat | null }[];
 }
 
+/** A hand's eight places: fixed cards, placeholders for what rules need, open places. */
+export interface SeatLayout {
+  slots: ({ kind: "card"; tile: number } | { kind: "rule"; tile: number } | { kind: "open" })[];
+  /** Rules that hold no place, e.g. "keine Herz". */
+  badges: number[];
+  /** Whether some hand of eight meets every rule at once. */
+  fits: boolean;
+}
+
 export interface Imported {
   model: Model;
   dropped: string[];
@@ -75,6 +84,7 @@ export const core = {
   defaultModel: (): Model => parse(wasm.defaultModel()),
   gameInfo: (setup: GameSetup): Outcome<GameInfo> => parse(wasm.gameInfo(JSON.stringify(setup))),
   compile: (model: Model): Outcome<Compiled> => parse(wasm.compile(JSON.stringify(model))),
+  layout: (model: Model): Outcome<SeatLayout[]> => parse(wasm.layout(JSON.stringify(model))),
   linkFragment: (model: Model): Outcome<string> => parse(wasm.linkFragment(JSON.stringify(model))),
   fromLink: (text: string): Outcome<Model> | null => parse(wasm.fromLink(text)),
   toToml: (model: Model): Outcome<string> => parse(wasm.toToml(JSON.stringify(model))),

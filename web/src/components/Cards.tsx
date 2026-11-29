@@ -138,16 +138,29 @@ function Crown() {
   );
 }
 
-export function RuleFace({ set, op, plainSuits }: { set: CardSet; op: CountOp; plainSuits: Suit[] }) {
+export function RuleFace({
+  set,
+  op,
+  plainSuits,
+  showCount = true,
+}: {
+  set: CardSet;
+  op: CountOp;
+  plainSuits: Suit[];
+  /** Placeholders after the first of a rule leave the count out. */
+  showCount?: boolean;
+}) {
   const count = opBadge(op);
   return (
     <svg className="card-svg" viewBox="0 0 34 48" aria-hidden>
       <rect className="rule-paper" x={0.75} y={0.75} width={32.5} height={46.5} rx={3.5} />
       <Symbol symbol={ruleSymbol(set, plainSuits)} />
       {isNegation(op) && <line className="strike" x1={5} y1={6} x2={29} y2={29} />}
-      <text className="rule-count" x={17} y={44} textAnchor="middle" fontSize={count.length > 2 ? 10 : 12}>
-        {count}
-      </text>
+      {showCount && (
+        <text className="rule-count" x={17} y={44} textAnchor="middle" fontSize={count.length > 2 ? 10 : 12}>
+          {count}
+        </text>
+      )}
     </svg>
   );
 }

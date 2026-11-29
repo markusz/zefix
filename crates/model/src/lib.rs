@@ -7,6 +7,7 @@
 pub mod api;
 pub mod compile;
 pub mod info;
+pub mod layout;
 pub mod model;
 pub mod share;
 pub mod sim;

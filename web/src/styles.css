@@ -837,6 +837,56 @@ details.extra textarea {
   background: color-mix(in srgb, var(--accent) 8%, transparent);
 }
 
+/* A seat's eight places: open ones are dealt at random, placeholders stand for what a rule
+   needs. Rules that hold no place follow after a divider. */
+.tiles.places {
+  --card-w: clamp(26px, calc((100cqi - var(--places) * 6px - 12px) / var(--places)), 62px);
+  flex-wrap: nowrap;
+}
+
+.open-place {
+  display: grid;
+  place-items: center;
+  width: var(--card-w);
+  aspect-ratio: 34 / 48;
+  padding: 0;
+  border: 1.5px dashed color-mix(in srgb, var(--accent) 35%, transparent);
+  border-radius: 5px;
+  background: none;
+  color: color-mix(in srgb, var(--accent) 55%, transparent);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.open-place:hover,
+.open-place.active {
+  border-style: solid;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.tile-ghost .rule-paper {
+  stroke-dasharray: 3 2;
+}
+
+.places-divider {
+  width: 1px;
+  align-self: stretch;
+  margin: 4px 2px;
+  background: var(--border-strong);
+}
+
+.places.conflict .open-place,
+.places.conflict .tile-ghost {
+  border-color: var(--danger);
+}
+
+.places-conflict {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--danger);
+}
+
 .picker-actions {
   display: flex;
   justify-content: flex-end;

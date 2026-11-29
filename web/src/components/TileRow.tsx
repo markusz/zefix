@@ -2,7 +2,7 @@
 // visual queries use the same row.
 
 import { createContext, useContext, useState } from "react";
-import type { GameInfo } from "../core";
+import type { GameInfo, SeatLayout } from "../core";
 import type { Card, CardSet, CountOp, Suit, Tile } from "../model";
 import {
   CARD_SETS,
@@ -45,9 +45,11 @@ interface Props {
   /** Cards another seat holds; they cannot be picked here. */
   blocked?: Set<Card>;
   accent: Accent;
+  /** Seats show their eight places; queries list their tiles. */
+  layout?: SeatLayout;
 }
 
-export function TileRow({ row, tiles, onChange, info, blocked = new Set(), accent }: Props) {
+export function TileRow({ row, tiles, onChange, info, blocked = new Set(), accent, layout }: Props) {
   const { edit, setEdit } = useContext(EditContext);
   const fixed = cardsOf(tiles);
   const selected = edit.selected?.row === row ? edit.selected.index : null;
@@ -63,35 +65,55 @@ export function TileRow({ row, tiles, onChange, info, blocked = new Set(), accen
   };
 
   const tile = selected !== null ? tiles[selected] : undefined;
+  const togglePicker = () => setEdit({ selected: null, picker: pickerOpen ? null : row });
+  const tileButton = (index: number, extra = "") => {
+    const t = tiles[index];
+    if (!t) return null;
+    return (
+      <button
+        key={`tile-${index}`}
+        className={`tile ${"Card" in t ? "tile-card" : "tile-rule"} ${selected === index ? "selected" : ""} ${extra}`}
+        onClick={() => select(index)}
+        title={"Card" in t ? cardName(t.Card) : ruleHint(t.Count.set, t.Count.op, fixed, info)}
+      >
+        {"Card" in t ? (
+          <CardFace card={t.Card} />
+        ) : (
+          <RuleFace set={t.Count.set} op={t.Count.op} plainSuits={info.plain_suits} />
+        )}
+      </button>
+    );
+  };
   return (
     <div className={`tile-row accent-${accent}`}>
-      <div className="tiles">
-        {tiles.map((t, index) => (
-          <button
-            key={index}
-            className={`tile ${"Card" in t ? "tile-card" : "tile-rule"} ${selected === index ? "selected" : ""}`}
-            onClick={() => select(index)}
-            title={"Card" in t ? cardName(t.Card) : ruleHint(t.Count.set, t.Count.op, fixed, info)}
-          >
-            {"Card" in t ? (
-              <CardFace card={t.Card} />
-            ) : (
-              <RuleFace set={t.Count.set} op={t.Count.op} plainSuits={info.plain_suits} />
-            )}
-          </button>
-        ))}
-        {/* A full hand leaves nothing to add; its cards are removed from their own editor. */}
-        {fixed.length < HAND_SIZE && (
-          <button
-            className={`add-card ${pickerOpen ? "active" : ""}`}
-            onClick={() => setEdit({ selected: null, picker: pickerOpen ? null : row })}
-            aria-expanded={pickerOpen}
-            title="Karte oder Regel hinzufügen"
-          >
-            <PlusIcon size={20} />
-          </button>
-        )}
-      </div>
+      {layout ? (
+        <Places
+          layout={layout}
+          tiles={tiles}
+          info={info}
+          fixed={fixed}
+          selected={selected}
+          pickerOpen={pickerOpen}
+          onSelect={select}
+          onOpen={togglePicker}
+          tileButton={tileButton}
+        />
+      ) : (
+        <div className="tiles">
+          {tiles.map((_, index) => tileButton(index))}
+          {/* A full hand leaves nothing to add; its cards are removed from their own editor. */}
+          {fixed.length < HAND_SIZE && (
+            <button
+              className={`add-card ${pickerOpen ? "active" : ""}`}
+              onClick={togglePicker}
+              aria-expanded={pickerOpen}
+              title="Karte oder Regel hinzufügen"
+            >
+              <PlusIcon size={20} />
+            </button>
+          )}
+        </div>
+      )}
       {tile && selected !== null && (
         <TileEditor
           tile={tile}
@@ -116,6 +138,75 @@ export function TileRow({ row, tiles, onChange, info, blocked = new Set(), accen
         />
       )}
     </div>
+  );
+}
+
+/** The hand's eight places, then the rules that hold none (e.g. "keine Herz"). */
+function Places({
+  layout,
+  tiles,
+  info,
+  fixed,
+  selected,
+  pickerOpen,
+  onSelect,
+  onOpen,
+  tileButton,
+}: {
+  layout: SeatLayout;
+  tiles: Tile[];
+  info: GameInfo;
+  fixed: Card[];
+  selected: number | null;
+  pickerOpen: boolean;
+  onSelect: (index: number) => void;
+  onOpen: () => void;
+  tileButton: (index: number, extra?: string) => React.ReactNode;
+}) {
+  const counted = new Set<number>();
+  return (
+    <>
+      <div
+        className={`tiles places ${layout.fits ? "" : "conflict"}`}
+        // Eight places plus the badges share one line, so cards shrink as badges are added.
+        style={{ "--places": layout.slots.length + layout.badges.length } as React.CSSProperties}
+      >
+        {layout.slots.map((slot, i) => {
+          if (slot.kind === "card") return tileButton(slot.tile);
+          if (slot.kind === "open") {
+            return (
+              <button
+                key={`open-${i}`}
+                className={`open-place ${pickerOpen ? "active" : ""}`}
+                onClick={onOpen}
+                aria-expanded={pickerOpen}
+                title="Zufällig gemischt. Klicken, um eine Karte oder Regel festzulegen."
+              >
+                ?
+              </button>
+            );
+          }
+          const t = tiles[slot.tile];
+          if (!t || !("Count" in t)) return null;
+          // Only the first place of a rule carries its count, e.g. "2+" over two crowns.
+          const first = !counted.has(slot.tile);
+          counted.add(slot.tile);
+          return (
+            <button
+              key={`rule-${i}`}
+              className={`tile tile-rule tile-ghost ${selected === slot.tile ? "selected" : ""}`}
+              onClick={() => onSelect(slot.tile)}
+              title={ruleHint(t.Count.set, t.Count.op, fixed, info)}
+            >
+              <RuleFace set={t.Count.set} op={t.Count.op} plainSuits={info.plain_suits} showCount={first} />
+            </button>
+          );
+        })}
+        {layout.badges.length > 0 && <span className="places-divider" aria-hidden />}
+        {layout.badges.map((index) => tileButton(index, "badge-rule"))}
+      </div>
+      {!layout.fits && <p className="places-conflict">Diese Regeln passen nicht zusammen in eine Hand mit acht Karten.</p>}
+    </>
   );
 }
 

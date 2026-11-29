@@ -4,7 +4,7 @@
 use crate::compile::{self, Problem};
 use crate::model::{GameSetup, Model};
 use crate::sim::Simulation;
-use crate::{info, share};
+use crate::{info, layout, share};
 use serde::Serialize;
 
 #[derive(Serialize)]
@@ -46,6 +46,14 @@ pub fn game_info(setup: &str) -> String {
 /// ok is `Compiled`.
 pub fn compile(model: &str) -> String {
     outcome(parse_model(model).map(|m| compile::compile(&m)))
+}
+
+/// ok is one `SeatLayout` per seat, indexed by `Seat::index`.
+pub fn layout(model: &str) -> String {
+    outcome(parse_model(model).and_then(|m| {
+        let game = m.game.game().ok_or("Ungültiges Spiel.")?;
+        Ok(layout::layout(&m, &game))
+    }))
 }
 
 /// ok is the URL fragment (without `#`) that restores the model.

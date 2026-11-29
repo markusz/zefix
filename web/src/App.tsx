@@ -46,6 +46,10 @@ export function App() {
     const result = core.compile(model);
     return "ok" in result ? result.ok : undefined;
   }, [model]);
+  const layouts = useMemo(() => {
+    const result = core.layout(model);
+    return "ok" in result ? result.ok : undefined;
+  }, [model]);
   const run = useSimulation(model, iterations);
   const problem = compiled?.problem ?? null;
 
@@ -107,6 +111,7 @@ export function App() {
               compiled={compiled}
               problem={problem}
               showText={seatsText}
+              layouts={layouts}
             />
           </div>
           <div className="column column-queries">
